@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1, minimum-scale=1">
+    <title>Document Scanner</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: #000;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        #videoContainer {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #video {
+            position: absolute;
+            min-width: 100%;
+            min-height: 100%;
+            object-fit: cover;
+        }
+
+        #canvas {
+            display: none;
+        }
+
+        .scan-frame {
+            position: absolute;
+            border: 2px solid white;
+            box-shadow: 0 0 0 100vw rgba(0, 0, 0, 0.5);
+            z-index: 10;
+            border-radius: 12px;
+            top: 15%;
+            width: 95%;
+            max-width: 800px;
+            aspect-ratio: 1.586;
+        }
+
+        .corner {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            border-color: #c3002f;
+            border-style: solid;
+        }
+
+        .tl {
+            top: -2px;
+            left: -2px;
+            border-width: 4px 0 0 4px;
+            border-radius: 12px 0 0 0;
+        }
+
+        .tr {
+            top: -2px;
+            right: -2px;
+            border-width: 4px 4px 0 0;
+            border-radius: 0 12px 0 0;
+        }
+
+        .bl {
+            bottom: -2px;
+            left: -2px;
+            border-width: 0 0 4px 4px;
+            border-radius: 0 0 0 12px;
+        }
+
+        .br {
+            bottom: -2px;
+            right: -2px;
+            border-width: 0 4px 4px 0;
+            border-radius: 0 0 12px 0;
+        }
+
+        #instructionText {
+            position: absolute;
+            color: white;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 16px;
+            font-weight: 500;
+            z-index: 20;
+            text-align: center;
+            width: 80%;
+            top: calc(20% + 400px / 1.586 + 20px);
+        }
+
+        #topInstructionText {
+            position: absolute;
+            color: white;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            z-index: 20;
+            top: 10%;
+            width: 90%;
+            text-align: center;
+        }
+
+        #backButton {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 30;
+            color: white;
+            font-size: 24px;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        #captureMethodContainer {
+            position: absolute;
+            bottom: 30px;
+            left: 0;
+            width: 100%;
+            display: none;
+            justify-content: center;
+            z-index: 30;
+        }
+
+        #captureBtn {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: #fff;
+            border: 4px solid rgba(255, 255, 255, 0.4);
+            cursor: pointer;
+        }
+
+        #loadingAnimation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            flex-direction: column;
+            color: white;
+        }
+
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 4px solid #fff;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin-bottom: 10px;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        #frontPreview,
+        #backPreview {
+            position: absolute;
+            width: 60px;
+            height: 40px;
+            border: 2px solid white;
+            border-radius: 4px;
+            z-index: 25;
+            background-size: cover;
+            display: none;
+        }
+
+        #frontPreview {
+            top: 20px;
+            right: 20px;
+        }
+
+        #backPreview {
+            top: 70px;
+            right: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="videoContainer">
+        <video id="video" autoplay playsinline muted></video>
+        <canvas id="canvas"></canvas>
+
+        <div class="scan-frame">
+            <div class="corner tl"></div>
+            <div class="corner tr"></div>
+            <div class="corner bl"></div>
+            <div class="corner br"></div>
+        </div>
+
+        <div id="topInstructionText">Loading camera...</div>
+        <div id="instructionText">Keep Document in Frame</div>
+
+        <button id="backButton"><i class="fas fa-arrow-left"></i></button>
+
+        <div id="frontPreview"></div>
+        <div id="backPreview"></div>
+
+        <div id="captureMethodContainer">
+            <button id="captureBtn"></button>
+        </div>
+    </div>
+
+    <div id="loadingAnimation">
+        <div class="spinner"></div>
+        <div>Processing...</div>
+    </div>
+
+    <!-- Load OpenCV from local assets (which we copied/downloaded) -->
+    <script src="/assets/opencv.js" onload="window.cvLoaded = true"></script>
+    <script type="module" src="/src/id/camera.ts"></script>
+</body>
+
+</html>

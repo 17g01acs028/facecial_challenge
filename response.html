@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1, minimum-scale=1">
+    <title>Results</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: #f0f2f5;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            color: #333;
+            text-align: center;
+        }
+
+        .data-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .data-label {
+            font-weight: 600;
+            color: #555;
+        }
+
+        .data-value {
+            color: #000;
+            text-align: right;
+        }
+
+        .preview-images {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+            gap: 10px;
+        }
+
+        .preview-img {
+            width: 100px;
+            height: 60px;
+            object-fit: contain;
+            border: 1px solid #ddd;
+        }
+
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin-top: 10px;
+            background: #c3002f;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+        }
+
+        .btn:hover {
+            background: #a00026;
+        }
+
+        .face-section {
+            margin-top: 20px;
+            border-top: 2px solid #eee;
+            padding-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h2>OCR Results</h2>
+
+        <div class="preview-images">
+            <img id="frontImg" class="preview-img" style="display:none">
+            <img id="backImg" class="preview-img" style="display:none">
+        </div>
+
+        <div id="resultsContainer"></div>
+
+        <div class="face-section" id="faceSection" style="display:none">
+            <h3>Face Verification</h3>
+            <button id="scanFaceBtn" class="btn">Scan Face</button>
+            <div id="faceResult"></div>
+        </div>
+
+        <button id="retryBtn" class="btn" style="background:#555; margin-top:20px">Extract Again</button>
+        <button id="homeBtn" class="btn" style="background:#333;">Back to Menu</button>
+    </div>
+    <script type="module" src="/src/id/response.ts"></script>
+</body>
+
+</html>
